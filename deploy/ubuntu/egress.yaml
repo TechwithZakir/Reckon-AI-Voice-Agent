@@ -1,0 +1,8 @@
+# LiveKit Egress: records each call's audio. Only needed when recording is switched on.
+api_key: __LIVEKIT_KEY__
+api_secret: __LIVEKIT_SECRET__
+ws_url: ws://127.0.0.1:7880
+redis:
+  address: 127.0.0.1:6379
+health_port: 8081
+log_level: info

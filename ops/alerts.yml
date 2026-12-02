@@ -1,0 +1,78 @@
+# Prometheus alert rules for the voice agent. Scrape the API's /metrics with the METRICS_TOKEN bearer token:
+#   scrape_configs:
+#     - job_name: voice-agent-api
+#       metrics_path: /metrics
+#       authorization: {type: Bearer, credentials: <METRICS_TOKEN>}
+#       static_configs: [{targets: ["api-host:8080"]}]
+# The 24-hour call figures come from the call log, so they cover every agent worker. Thresholds are starting points to tune
+# against a week of real traffic; they are not measured values.
+groups:
+  - name: voice-agent
+    rules:
+      - alert: KillSwitchOn
+        expr: voice_kill_switch_on == 1
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: "Every new call is routed to humans (kill switch on)."}
+
+      - alert: HighHandoffRate
+        expr: voice_handoff_ratio_24h > 0.45 and voice_calls_24h > 20
+        for: 30m
+        labels: {severity: warning}
+        annotations: {summary: "More than 45% of calls in the last 24 hours ended in a handoff."}
+
+      - alert: LowCallSuccess
+        # success = resolved; abandoned and failed calls count against it
+        expr: (voice_calls_24h{outcome="resolved"} / sum(voice_calls_24h)) < 0.35 and sum(voice_calls_24h) > 20
+        for: 30m
+        labels: {severity: warning}
+        annotations: {summary: "Fewer than 35% of calls in the last 24 hours were resolved by the agent."}
+
+      - alert: CrmErrorRateHigh
+        expr: voice_crm_error_ratio_24h > 0.05
+        for: 15m
+        labels: {severity: critical}
+        annotations: {summary: "More than 5% of tool calls failed because the CRM or database was unavailable."}
+
+      - alert: SlowFirstAudio
+        expr: voice_first_audio_p95_seconds_24h > 1.5
+        for: 30m
+        labels: {severity: warning}
+        annotations: {summary: "95th percentile time to first agent audio is above 1.5 s (budget 1.0 s)."}
+
+      - alert: SpeechProviderErrors
+        expr: sum(voice_speech_errors_24h) > 0
+        for: 10m
+        labels: {severity: critical}
+        annotations: {summary: "Speech-to-text, text-to-speech or model errors were recorded in the last 24 hours."}
+
+      - alert: CallLogsStuckInRetryQueue
+        expr: voice_retry_queue{status="pending"} > 20 or voice_retry_queue{status="dead"} > 0
+        for: 15m
+        labels: {severity: critical}
+        annotations: {summary: "Call logs are not reaching the CRM (pending over 20, or some gave up)."}
+
+      - alert: CrmSyncStuck
+        expr: voice_sync_deliveries{status="dead"} > 0 or voice_sync_deliveries{status="pending"} > 200
+        for: 15m
+        labels: {severity: warning}
+        annotations: {summary: "Events for Frappe or Salesforce are not being delivered (some gave up, or over 200 are waiting). See GET /api/ops/sync."}
+
+      - alert: VerificationCodeCapReached
+        # the whole-system cap on texted codes stopped a caller: either real demand outgrew the cap, or someone is spraying many numbers
+        expr: voice_otp_limited_1h{scope="global"} > 0
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: "The system-wide cap on verification texts was hit in the last hour. Check for abuse before raising it (audit log: otp.limited)."}
+
+      - alert: VerificationCodesRepeatedlyRefused
+        expr: voice_otp_limited_1h{scope="number"} > 20
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "Many verification texts were refused because individual numbers hit their allowance: someone may be hammering the line."}
+
+      - alert: AdminApiErrors
+        expr: sum(rate(voice_http_requests_total{status="5xx"}[10m])) > 0.1
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "The admin API is returning server errors."}

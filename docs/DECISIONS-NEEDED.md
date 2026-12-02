@@ -1,0 +1,39 @@
+# What only you can supply
+
+Frappe and Salesforce (rows 2 and 3) are parked until you want them; nothing else needs them.
+
+Everything that can be built and tested without a real outside system is built. What is left needs something from you: an account, a key, recordings, or a decision. Each row says what to give, the one command that checks it afterwards, and what is then a short job.
+
+| # | What | You supply | Check it with | Then |
+|---|---|---|---|---|
+| 1 | **Speech vendor** (speech-to-text and text-to-speech) | 2 or 3 vendors to compare and their keys; **100 phone-quality recordings**: 50 Bangla, 30 English, 20 Banglish, with what was said, from at least 4 speakers (details: `tools/bakeoff/README.md`) | `python -m tools.bakeoff.run --manifest ... --stt a,b --tts a,b` | Add one adapter per vendor in `tools/bakeoff/providers.py` and read the table. The agent side is already wired for Google, Azure, Deepgram, OpenAI and ElevenLabs: set `speech.stt_provider` / `speech.tts_provider`, put the keys in the environment, `pip install -r requirements-speech.txt` |
+| 2 | **Later: Reckon CRM site (Frappe)** | The site address; an API key and secret for a dedicated integration user (read Contact, CRM Lead, CRM Deal; create CRM Call Log, CRM Task, FCRM Note, Comment); a real phone number of a Lead or Contact; the number the agent answers on | `python scripts/frappe_site_check.py --phone ... --company-number ...` (read-only), then again with `--write-test-records` | Fix any field the check reports, set `sync.frappe.*`, run `python -m agent.sync`. Decide: should appointments become Field Visits? should an unknown caller create a Lead? |
+| 3 | **Later: Salesforce sandbox** | A sandbox; a connected app (JWT bearer) and an integration user; `salesforce/` deployed and the `Voice_Agent_Integration` permission set assigned; a test Contact's phone | `python scripts/salesforce_sandbox_check.py` | Set `sync.salesforce.*`. Decide `crm.salesforce.order_scope`: `account` (a caller hears about any order on their company's account) or `contact` (only their own, needs an Order field naming the buyer) |
+| 4 | **Identity provider** | Which one (Okta, Entra ID, Auth0, Keycloak, Google...); the console registered as a public client with PKCE; its address as the redirect URI and an allowed web origin; the role claim and which groups mean admin, supervisor, qa, viewer | `python scripts/oidc_check.py --issuer ... --console-origin ... --token <a test account's token>` | Paste the `auth:` block it prints into the tenant config. Without this, the console takes a pasted token |
+| 5 | **Telephony** | A LiveKit server; the carrier(s): SIP address, login, your numbers, the carrier's source addresses; a second carrier for failover; the number that rings your human queue | `python -m tools.sip_setup` (dry run), then `--apply`; then the test calls in `docs/telephony-test.md` | Record the results; run the 30-call load test. This is the first time anything runs in a real call |
+| 6 | **Rules that are yours or your lawyer's** | Lawful calling hours for outbound calls in Bangladesh (the default is 09:00 to 21:00, a guess); recording-consent and "you are speaking to an AI" wording (today the prompt says "an AI assistant and the call may be recorded"); retention periods (transcripts 365 days, audio 90: placeholders); the carrier's terms for outbound AI calls | Not checkable by a script | Put the hours in `DialPolicy`, the wording in `agent/prompts/`, the periods in `retention:` |
+| 7 | **SMS gateway** | The vendor, its HTTP address, how it takes a number and a message, its token | Send yourself a code from a test call | Fill `sms: adapter: http` (see `agent/sms.py`) |
+| 8 | **Numbers that need your real volume** | Calls per day and per hour at peak; how many verification texts that means | Watch `voice_otp_sends_1h` and `voice_calls_24h` for a week | Set `otp.global_limits` (200 an hour and 1000 a day are guesses) and the alert thresholds in `ops/alerts.yml` |
+| 9 | **Where it runs** | A server or cloud; a Postgres database (the project uses it for the built-in CRM, calls, sync and limits); where Prometheus or your alerting lives and who gets paged | `pytest` with `TEST_PG_DSN` against a copy of the production database engine | Set `DATABASE_URL`, `crm.adapter: builtin_pg`, `data.source: postgres`, `sync.enabled`; run the processes below |
+| 10 | **Choices with two sensible answers** | `kill_switch.if_unreadable`: if the database cannot be read at the start of a call, carry on (default) or send the call to a person; the number of codes per phone number (5 an hour, 10 a day) | | One line in the tenant config each |
+
+## The processes a deployment runs
+- the API and console: `uvicorn api.main:app` (any number of processes with `crm.adapter: builtin_pg`);
+- the agent worker: `python -m agent.main start` (Python 3.12);
+- the sync worker, if sync is on: `python -m agent.sync`;
+- the call-log retry worker, if `crm.retry_queue` is on: `python -m agent.crm.retry`;
+- the retention job, daily: `python -m agent.retention`.
+Install from `requirements.lock` (Python 3.12). `docs/telephony-test.md`, `docs/REVIEW.md` and the README have the details behind each row.
+
+## What I can do the moment you send something
+Name the speech vendors and I write their adapters; give me a Frappe, Salesforce or identity-provider address with test credentials and I run the check script and fix what it finds (credentials stay in environment variables, never in files). I cannot create accounts, API keys or integration users for you.
+
+## Call recording (built; needs your bucket and your consent decision)
+Recording works as follows: under **Agent settings, Recording and survey** you switch it on; each call's audio (mixed, audio only, Ogg) is written by LiveKit Egress to a bucket you own on S3-compatible storage (AWS S3, Cloudflare R2, MinIO, Spaces); QA reviewers and above play it from the call page through a 15-minute signed link, and each listen is audited. Recordings are deleted after `retention.audio_days` (default 90) by `python -m agent.retention`. Nothing here has been run against a real LiveKit Egress service or bucket: the signing is checked against Amazon's published test vector, the storage check and deletion are tested against a mock, and the egress request is built with the library's own types.
+What only you can supply: the bucket and its keys (Integrations, **Test connection** writes, reads back and deletes a test file); LiveKit Egress available on your LiveKit project (it is included in LiveKit Cloud; self-hosted needs the egress service); and the **consent wording and legal basis** for recording calls in Bangladesh. The agent says the call is recorded whenever recording is on, but counsel should confirm that is enough.
+
+### Where recordings are kept (choose on the Integrations page, "Call recording storage")
+- **A bucket** (the default): AWS S3, Cloudflare R2, MinIO, DigitalOcean Spaces, or **Google Cloud Storage** through its S3-compatible address (`https://storage.googleapis.com`, with an HMAC key from the bucket's Interoperability settings). LiveKit Egress uploads straight to it.
+- **A folder on the server**: set `RECORDING_STORAGE=local` and `RECORDING_LOCAL_DIR`. LiveKit Egress must be able to write to that same folder (self-hosted Egress on the same machine, or a shared volume). The console plays files through 15-minute signed links served by the API.
+- **Google Drive is not offered.** LiveKit Egress cannot write to Drive, so it would need a second step that copies each finished recording into Drive with a Google service account and serves playback through the API. It can be built if you want it; it needs a service account and a shared Drive folder from you.
+Not run against a real LiveKit Egress, bucket or Google endpoint: the folder option and signing are tested locally, bucket access against mocks and Amazon's published test vector.

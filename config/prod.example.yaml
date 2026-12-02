@@ -1,0 +1,58 @@
+# A starting point for a real deployment. Copy it to config/<your-company>.yaml, replace every value marked CHANGE, and point TENANT_CONFIG at it.
+# It does not extend demo-co.yaml on purpose: nothing from the demo (numbers, trunks, sample data) should reach production by inheritance.
+# Secrets are not here: they come from the environment (see .env.example).
+tenant: CHANGE-your-company
+company: CHANGE Your Company Name         # said to callers in the greeting
+languages: [bn-BD, en]
+llm:
+  model: claude-sonnet-5-5
+  temperature: 0.3
+speech:                                    # choose by running tools/bakeoff on your own recordings; keys are in the environment
+  stt_provider: CHANGE                     # google | azure | deepgram | openai
+  tts_provider: CHANGE                     # azure | google | elevenlabs | openai | deepgram
+fluency:
+  endpointing_ms: 500
+  barge_in_ms: 400
+crm:
+  adapter: builtin_pg                      # the built-in CRM in Postgres (needs DATABASE_URL); salesforce / reckon are optional later
+  retry_queue: true                        # a call log that cannot be saved is queued in Postgres and replayed by `python -m agent.crm.retry`
+  timeout_ms: 2000
+data:
+  source: postgres
+escalation:
+  max_unclear_turns: 2
+  sentiment_floor: -0.6
+otp:
+  limits: [[3600, 5], [86400, 10]]         # per phone number
+  global_limits: [[3600, 200], [86400, 1000]]   # CHANGE: set from your real call volume; it bounds SMS cost if someone spoofs many numbers
+kill_switch:
+  if_unreadable: handoff                   # if the switch cannot be read, send callers to a person rather than let the agent answer
+nlu:
+  llm_refine: false
+kb:
+  min_coverage: 0.6
+  budget_ms: 300
+sms:
+  adapter: http                            # CHANGE: your gateway's settings, see agent/sms.py. The default `stub` sends nothing, so nobody could verify
+  http: {url: "https://CHANGE.example/send", body: json, to_field: to, text_field: text, token_header: Authorization}
+handoff:
+  transfer_to: "tel:+8801XXXXXXXXX"        # CHANGE: tel:+880... or a SIP URI that rings your human queue. Empty: the agent promises a callback instead
+retention:
+  transcripts_days: 365                    # CHANGE: agree with the owner and counsel before going live
+  audio_days: 90
+dialer:
+  max_per_hour: 60
+  do_not_call: []
+  trunks: {}                               # CHANGE: caller ID -> LiveKit outbound trunk id, after `python -m tools.sip_setup --apply`
+sip: {}                                    # CHANGE: see config/demo-co.yaml for the shape
+sync:
+  enabled: false                           # Frappe / Salesforce copies are off until you choose to turn them on
+auth:
+  mode: oidc                               # production: tokens from your identity provider. `static` (API_TOKENS) is for development only
+  oidc:
+    issuer: "https://CHANGE.example/"
+    audience: CHANGE
+    jwks_url: "https://CHANGE.example/.well-known/jwks.json"
+    role_claim: roles
+    role_map: {voice-admin: admin, voice-supervisor: supervisor, voice-qa: qa, voice-viewer: viewer}   # CHANGE to your groups
+    # For browser sign-in add client_id, authorize_url, token_url (see config/demo-co.yaml); without them the console asks for a pasted token.

@@ -1,0 +1,17 @@
+[Unit]
+Description=Reckon AI Voice Agent - agent worker (answers the calls)
+After=network-online.target voice-agent-api.service
+Wants=network-online.target
+
+[Service]
+User=voiceagent
+WorkingDirectory=/opt/voice-agent
+EnvironmentFile=/etc/voice-agent.env
+ExecStart=/opt/voice-agent/.venv/bin/python -m agent.main start
+Restart=always
+RestartSec=3
+# the agent and the speech models load at start: give it time
+TimeoutStartSec=120
+
+[Install]
+WantedBy=multi-user.target

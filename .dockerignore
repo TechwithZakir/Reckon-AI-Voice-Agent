@@ -1,0 +1,8 @@
+.venv
+.venv312
+.local
+.git
+**/node_modules
+**/__pycache__
+.pytest_cache
+.env

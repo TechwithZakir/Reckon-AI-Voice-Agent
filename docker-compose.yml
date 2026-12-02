@@ -1,0 +1,28 @@
+# Runs the console and API, the agent worker and a Postgres database:  docker compose up --build
+# Set POSTGRES_PASSWORD and APP_SECRET_KEY in your shell or a .env file first (never commit them). Keys for the outside services are entered on the
+# console's Integrations page and stored encrypted with APP_SECRET_KEY: keep that value, or the saved keys cannot be read again.
+# Not run in the place this was written (no Docker there): treat the first start as a test.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: voice_agent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d voice_agent"], interval: 5s, retries: 10 }
+  api:
+    build: .
+    depends_on: { db: { condition: service_healthy } }
+    environment: &env
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/voice_agent
+      TENANT_CONFIG: config/local.yaml
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?set APP_SECRET_KEY}
+    command: sh -c "python -m agent.dbinit && uvicorn api.main:app --host 0.0.0.0 --port 8080"
+    ports: ["8080:8080"]
+  worker:
+    build: .
+    depends_on: { api: { condition: service_started } }
+    environment: *env
+    command: python -m agent.main start
+volumes:
+  dbdata:

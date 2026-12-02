@@ -1,0 +1,8 @@
+# HTTPS for the console and for LiveKit signalling, with certificates from Let's Encrypt. Replace the two names with DNS names that point at this server.
+console.example.com {
+	reverse_proxy 127.0.0.1:8080
+}
+
+livekit.example.com {
+	reverse_proxy 127.0.0.1:7880
+}

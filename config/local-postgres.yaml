@@ -1,0 +1,6 @@
+# The demo config, but with the built-in CRM and the admin data in your local Postgres (run `python -m agent.dbinit --demo` once first).
+extends: demo-co.yaml
+crm:
+  adapter: builtin_pg
+data:
+  source: postgres

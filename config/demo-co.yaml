@@ -1,0 +1,101 @@
+tenant: demo-co
+company: Demo Co
+languages: [bn-BD, en]
+llm:
+  model: claude-sonnet-5-5
+  temperature: 0.3
+speech:
+  stt_provider: TBD_AFTER_BAKEOFF
+  tts_provider: TBD_AFTER_BAKEOFF
+fluency:
+  endpointing_ms: 500
+  barge_in_ms: 400           # how long the caller must speak before the agent stops talking
+crm:
+  adapter: memory            # memory | builtin_pg | salesforce | reckon  (builtin_pg and data.source: postgres need env DATABASE_URL)
+  retry_queue: false         # true: failed call logs are queued in Postgres and replayed by `python -m agent.crm.retry`
+  timeout_ms: 2000
+  salesforce:                # env: SF_CLIENT_ID, SF_USERNAME, SF_PRIVATE_KEY or SF_PRIVATE_KEY_FILE
+    login_url: https://login.salesforce.com
+    api_version: v60.0
+    slot_object: Slot__c
+    order_scope: account      # account: a verified caller can hear about any order on their company's Account | contact: only orders where order_contact_field is the caller
+    order_contact_field: BillToContactId
+  reckon:                    # env: RECKON_API_TOKEN (and RECKON_BASE_URL if base_url is empty). Paths assumed, see reckon.py
+    base_url: ""
+    paths: {}
+escalation:
+  max_unclear_turns: 2
+  sentiment_floor: -0.6
+otp:                         # verification codes texted per phone number, over all calls (holds with data.source: postgres)
+  limits: [[3600, 5], [86400, 10]]    # per phone number: [seconds, most codes in that time], 5 an hour and 10 a day
+  global_limits: [[3600, 200], [86400, 1000]]   # the whole system: a placeholder, set it from your real volume. It bounds the texts (and the cost) if someone spoofs many numbers.
+kill_switch:
+  if_unreadable: continue    # continue: a call goes ahead if the switch cannot be read | handoff: it counts as on (every call goes to a person)
+nlu:                         # sentiment and intent of each caller turn
+  llm_refine: false          # true (needs ANTHROPIC_API_KEY): a small model improves the word-list answer in the background, one extra call per turn
+  model: claude-haiku-5-5
+  timeout_s: 3
+sms:
+  adapter: stub            # stub (sends nothing) | http. http settings and the env token are described in agent/sms.py
+kb:
+  min_coverage: 0.6          # share of the question's informative terms a passage must contain, else the agent abstains
+  budget_ms: 300
+data:
+  source: memory          # memory | postgres (admin API reads from Postgres; needs env DATABASE_URL)
+dialer:                      # outbound calls from the console
+  max_per_hour: 60
+  do_not_call: []            # normalized numbers, e.g. "+8801711000999"
+  trunks:                    # caller ID -> LiveKit SIP outbound trunk id, or a list tried in order for failover (env LIVEKIT_URL/KEY/SECRET enable real dialing)
+    "+880 2 5555 0100": ST_replace_me
+sip:                         # used by `python -m tools.sip_setup`; carrier passwords come from env <auth_env>_USER / <auth_env>_PASS
+  inbound:
+    name: demo-co-inbound
+    numbers: ["+8802555500100"]          # replace with the numbers your carrier delivers to LiveKit
+    allowed_addresses: []                # carrier IPs or CIDRs. Empty accepts any source: fill this before going live
+    room_prefix: in-
+  outbound:
+    - name: local-sip
+      caller_id: "+880 2 5555 0100"      # must match a key in dialer.trunks
+      address: sip.local-carrier.example:5060
+      numbers: ["+8802555500100"]
+      auth_env: LOCAL_SIP
+    - name: twilio-failover
+      caller_id: "+880 2 5555 0100"
+      address: demo-co.pstn.twilio.com
+      numbers: ["+8802555500100"]
+      auth_env: TWILIO_SIP
+sync:                        # copy what happens in the built-in CRM to Frappe (Reckon CRM) and Salesforce. Needs crm.adapter: builtin_pg.
+  enabled: false             # on: the API and agent write sync events; run `python -m agent.sync` to deliver them
+  salesforce:
+    enabled: false           # credentials: SF_CLIENT_ID, SF_USERNAME, SF_PRIVATE_KEY(_FILE); deploy salesforce/ first
+    timezone: Asia/Dhaka     # the zone our appointment times are in
+  frappe:
+    enabled: false           # credentials: FRAPPE_API_KEY, FRAPPE_API_SECRET (an integration user)
+    base_url: ""             # https://<tenant site>, or env FRAPPE_BASE_URL
+    company_number: ""       # the number the agent answers on; the Call Log needs it
+    timezone: Asia/Dhaka
+    link_order: [Contact, CRM Lead, CRM Deal]   # which record a phone number is matched to, first match wins
+auth:
+  mode: static               # static (API_TOKENS, development only) | oidc (verify tokens from your identity provider)
+  oidc:
+    issuer: https://idp.example.com/
+    audience: voice-agent-console
+    jwks_url: https://idp.example.com/.well-known/jwks.json
+    role_claim: roles        # the token claim holding the user's groups or roles
+    # Browser sign-in (authorization code with PKCE; the console is a public client, so there is no client secret). Leave these out to keep pasting tokens.
+    client_id: ""           # the console's client id at your identity provider; its redirect URI must be the console's address
+    authorize_url: ""      # https://idp.example.com/authorize
+    token_url: ""          # https://idp.example.com/oauth/token (must allow browser requests from the console's origin)
+    scope: openid email profile
+    use_token: access_token  # which token the API receives: access_token (its audience must be `audience` above) or id_token (then `audience` is the client id)
+    logout_url: ""         # optional: where Sign out sends the browser
+    role_map:                # claim value -> console role (viewer, qa, supervisor, admin). A user with none of these is refused.
+      voice-admin: admin
+      voice-supervisor: supervisor
+      voice-qa: qa
+      voice-viewer: viewer
+handoff:
+  transfer_to: ""            # tel:+880... or a SIP URI that rings your human queue; empty: the agent promises a callback instead
+retention:                   # days; to be confirmed with the owner and counsel (plan, open decision 4)
+  transcripts_days: 365
+  audio_days: 90             # audio storage is not decided yet, so this is not enforced

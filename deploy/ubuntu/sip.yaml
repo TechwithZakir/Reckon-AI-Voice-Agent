@@ -1,0 +1,11 @@
+# LiveKit SIP bridge: this is what talks to your phone carrier. The carrier must be allowed to reach this server on the SIP port (and the RTP range), see docs/UBUNTU.md.
+api_key: __LIVEKIT_KEY__
+api_secret: __LIVEKIT_SECRET__
+ws_url: ws://127.0.0.1:7880
+redis:
+  address: 127.0.0.1:6379
+sip_port: 5060
+rtp_port: 10000-20000
+use_external_ip: true
+logging:
+  level: info

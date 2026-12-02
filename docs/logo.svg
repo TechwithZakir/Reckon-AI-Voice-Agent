@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="Reckon AI Voice Agent">
+  <defs>
+    <linearGradient id="rk-g" x1="30" y1="60" x2="270" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0a84f5"/>
+      <stop offset="0.55" stop-color="#14b9c8"/>
+      <stop offset="1" stop-color="#4fd13a"/>
+    </linearGradient>
+    <linearGradient id="rk-g2" x1="110" y1="100" x2="230" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0a8ff0"/>
+      <stop offset="1" stop-color="#3fcf44"/>
+    </linearGradient>
+  </defs>
+  <!-- cloud outline, open on the right where the circuit leaves it -->
+  <path d="M84 222C40 222 26 164 66 150C62 100 124 76 160 106C186 70 250 88 246 140" fill="none" stroke="url(#rk-g)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M84 222H196C226 222 244 200 242 176" fill="none" stroke="url(#rk-g)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- the forward arrow -->
+  <path d="M122 104L206 152L122 200L146 152Z" fill="url(#rk-g2)" stroke="url(#rk-g2)" stroke-width="10" stroke-linejoin="round"/>
+  <!-- three lines: a signal / a voice -->
+  <rect x="62" y="128" width="62" height="11" rx="5.5" fill="#0a8ff0"/>
+  <rect x="70" y="150" width="48" height="11" rx="5.5" fill="#12a6d8"/>
+  <rect x="86" y="173" width="28" height="11" rx="5.5" fill="#4fd13a"/>
+  <!-- circuit nodes -->
+  <g fill="none" stroke="url(#rk-g)" stroke-width="5" stroke-linecap="round">
+    <path d="M240 128L262 106"/><path d="M246 152H266"/><path d="M240 176L262 198"/>
+    <circle cx="266" cy="102" r="9" fill="#fff"/><circle cx="276" cy="152" r="9" fill="#fff"/><circle cx="266" cy="202" r="9" fill="#fff"/>
+  </g>
+</svg>

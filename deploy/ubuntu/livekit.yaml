@@ -1,0 +1,22 @@
+# LiveKit server. install.sh replaces the __PLACEHOLDERS__ (it generates the key and secret and reads your public IP).
+port: 7880                      # signalling: Caddy puts HTTPS (wss://) in front of this
+bind_addresses: ["127.0.0.1"]
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 60000
+  use_external_ip: true         # the server learns its public IP; behind NAT set node_ip: <public ip> instead
+redis:
+  address: 127.0.0.1:6379
+keys:
+  __LIVEKIT_KEY__: __LIVEKIT_SECRET__
+logging:
+  level: info
+# For callers on networks that block UDP, turn on TURN with a certificate for turn.<your domain>:
+# turn:
+#   enabled: true
+#   domain: turn.example.com
+#   tls_port: 5349
+#   udp_port: 3478
+#   cert_file: /etc/letsencrypt/live/turn.example.com/fullchain.pem
+#   key_file: /etc/letsencrypt/live/turn.example.com/privkey.pem

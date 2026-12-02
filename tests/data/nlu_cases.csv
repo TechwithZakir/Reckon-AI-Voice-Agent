@@ -1,0 +1,48 @@
+text,lang,intent,sentiment
+Where is my order? It was supposed to come yesterday.,en,Order or case status,neutral
+Can you tell me the tracking status of my parcel,en,Order or case status,neutral
+I would like to book an appointment for Sunday morning,en,Book appointment,neutral
+Do you have any slot available next week?,en,Book appointment,neutral
+I need to reschedule my appointment please,en,Book appointment,neutral
+What are your opening hours on Friday?,en,Product and policy,neutral
+How much does the premium plan cost?,en,Product and policy,neutral
+What is your return policy?,en,Product and policy,neutral
+The parcel arrived damaged and I am very angry,en,Complaint,negative
+This is the worst service I have ever had. You people are cheats!!,en,Complaint,negative
+I want to speak to a real person right now,en,Talk to a person,negative
+Please connect me to a human agent,en,Talk to a person,neutral
+Thank you so much that was really helpful,en,,positive
+Perfect that is all I needed thanks,en,,positive
+No problem at all take your time,en,,neutral
+Hello,en,,neutral
+আমার অর্ডারটা এখন কোথায় আছে?,bn,Order or case status,neutral
+আমার পার্সেল কবে পৌঁছাবে বলবেন?,bn,Order or case status,neutral
+আমি একটা অ্যাপয়েন্টমেন্ট নিতে চাই,bn,Book appointment,neutral
+রবিবার কোনো সিরিয়াল পাওয়া যাবে?,bn,Book appointment,neutral
+আপনাদের অফিস কখন খোলা থাকে?,bn,Product and policy,neutral
+ওয়ারেন্টির নীতি কী বলবেন?,bn,Product and policy,neutral
+এটার দাম কত?,bn,Product and policy,neutral
+পার্সেলটা ভাঙা অবস্থায় এসেছে আমি খুব বিরক্ত,bn,Complaint,negative
+আপনারা আমাকে ঠকিয়েছেন এটা জঘন্য,bn,Complaint,negative
+আমি একজন মানুষের সাথে কথা বলতে চাই,bn,Talk to a person,neutral
+ধন্যবাদ আপনার সাহায্যের জন্য,bn,,positive
+ঠিক আছে সমস্যা নেই,bn,,neutral
+জি বলছি,bn,,neutral
+amar order ta kothay ache bolben?,banglish,Order or case status,neutral
+parcel ta kobe pouchabe?,banglish,Order or case status,neutral
+ekta appointment nite chai,banglish,Book appointment,neutral
+kal kono slot khali ache?,banglish,Book appointment,neutral
+apnader office kokhon khola thake?,banglish,Product and policy,neutral
+eta koto taka porbe?,banglish,Product and policy,neutral
+amar parcel nosto hoye esechhe ar ami khub birokto,banglish,Complaint,negative
+ami kotobar call korbo tothoo keu dhorche na,banglish,,negative
+ami ekjon manush er sathe kotha bolte chai,banglish,Talk to a person,neutral
+dhonnobad khub bhalo laglo,banglish,,positive
+service ta bhalo na,banglish,,negative
+ok thik ache,banglish,,positive
+hmm,banglish,,neutral
+I am not happy with this delay,en,Complaint,negative
+The delivery is late again,en,Order or case status,negative
+I want to cancel my booking,en,Book appointment,neutral
+Is the product still under warranty?,en,Product and policy,neutral
+Can I get a refund for this?,en,Complaint,neutral

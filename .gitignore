@@ -1,0 +1,19 @@
+# environments and caches
+.venv*/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# local output and secrets: never commit these
+out/
+*.pem
+*.key
+.env
+.env.*
+*.log
+
+# settings and encrypted keys saved by the console on a machine without Postgres, and the key that encrypts them
+.local/

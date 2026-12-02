@@ -1,0 +1,7 @@
+# To run the tests and checks: pip install -r requirements-dev.txt   (or -r requirements-dev.lock for exact versions)
+-r requirements.txt
+pytest
+pytest-asyncio
+pytest-cov
+python-multipart   # only for the tests of tools/speech_server
+ruff

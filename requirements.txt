@@ -1,0 +1,16 @@
+# What the voice agent needs to run. Python 3.12 (livekit-agents does not install on 3.15 yet).
+# These are the direct dependencies with minimum versions. For a repeatable install use the exact versions in requirements.lock:
+#     pip install -r requirements.lock
+livekit-agents>=1.0
+livekit-plugins-silero
+livekit-plugins-turn-detector
+livekit-plugins-anthropic
+livekit-api>=1.0
+httpx>=0.27
+fastapi>=0.110
+pydantic>=2
+uvicorn>=0.29
+PyJWT[crypto]>=2.8
+PyYAML>=6
+asyncpg>=0.29
+tzdata; sys_platform == "win32"

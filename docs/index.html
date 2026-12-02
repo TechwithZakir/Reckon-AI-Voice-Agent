@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reckon AI Voice Agent</title>
+<meta name="description" content="An AI voice agent that answers your phone line, checks who is calling, answers from your own data and hands over to your team. Self-hosted. Developed by Reckon Technologies Ltd.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root { --bg:#f7f7fc; --surface:#fff; --text:#1a1a2e; --muted:#5c5c78; --line:#e4e4f0; --accent:#5b3fd9; --accent2:#7b4fe8; --soft:#efeafd; --warn:#8a5a00; --warn-soft:#fff4dc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12121c; --surface:#1b1b2a; --text:#ececf6; --muted:#a3a3bd; --line:#2e2e45; --accent:#9a85ff; --accent2:#b09cff; --soft:#27244a; --warn:#f2c46b; --warn-soft:#3a2f14; } }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+a { color:var(--accent); }
+.wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 0; flex-wrap:wrap; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; }
+.brand img { width:34px; height:34px; border-radius:9px; background:#fff; padding:2px; box-shadow:0 0 0 1px var(--line); }
+nav a { margin-left:16px; text-decoration:none; font-size:15px; color:var(--muted); }
+nav a:hover { color:var(--accent); }
+.hero { padding:44px 0 28px; display:grid; gap:28px; grid-template-columns:1fr; }
+@media (min-width: 900px) { .hero { grid-template-columns: 1fr 1.15fr; align-items:center; } }
+.eyebrow { text-transform:uppercase; letter-spacing:.08em; font-size:13px; font-weight:700; color:var(--accent); }
+h1 { font-size:clamp(32px,5vw,50px); line-height:1.1; margin:8px 0 14px; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+h2 { font-size:28px; margin:56px 0 8px; }
+.lead { color:var(--muted); font-size:18px; margin:0 0 20px; }
+.btns { display:flex; gap:10px; flex-wrap:wrap; }
+.btn { display:inline-block; padding:10px 18px; border-radius:10px; text-decoration:none; font-weight:600; border:1px solid var(--line); background:var(--surface); color:var(--text); }
+.btn.primary { background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff; border:0; }
+.shot { width:100%; height:auto; border-radius:12px; border:1px solid var(--line); box-shadow:0 10px 30px rgba(40,30,90,.14); background:var(--surface); display:block; }
+.grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:18px; }
+.card h3 { margin:0 0 6px; font-size:17px; }
+.card p { margin:0; color:var(--muted); font-size:15px; }
+.gallery { display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+figure { margin:0; }
+figcaption { font-size:14px; color:var(--muted); margin-top:8px; }
+table { border-collapse:collapse; width:100%; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:15px; }
+th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--soft); }
+tr:last-child td { border-bottom:0; }
+.table-wrap { overflow-x:auto; }
+.notice { background:var(--warn-soft); border:1px solid var(--line); border-left:4px solid var(--warn); border-radius:12px; padding:14px 18px; }
+.flow { font-family:ui-monospace,Consolas,monospace; font-size:13.5px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; overflow-x:auto; white-space:pre; }
+footer { margin:64px 0 32px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="logo.svg" alt="Reckon logo"> Reckon AI Voice Agent</div>
+    <nav><a href="#features">Features</a><a href="#console">Console</a><a href="#how">How it works</a><a href="#status">Status</a><a href="wiki/Home.md">Wiki</a></nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Self-hosted voice agent</span>
+      <h1>Answer every call, in English and Bangla.</h1>
+      <p class="lead">An AI assistant that picks up your phone line, checks who is calling, answers from your own data and knowledge base, and hands over to your team when it should. A web console is where you run it. You host everything yourself.</p>
+      <div class="btns"><a class="btn primary" href="wiki/Getting-started.md">Get started</a><a class="btn" href="#console">See the console</a><a class="btn" href="wiki/Home.md">Read the wiki</a></div>
+    </div>
+    <img class="shot" src="screenshots/dashboard.png" alt="The dashboard of the Reckon AI Voice Agent console">
+  </section>
+
+  <h2 id="features">What it does</h2>
+  <div class="grid">
+    <div class="card"><h3>Verifies callers first</h3><p>A code by SMS before any account detail is shared. Every id is checked against the verified customer.</p></div>
+    <div class="card"><h3>Answers from your data</h3><p>Customers, orders, appointments and approved knowledge-base articles. Python computes the numbers; the model only phrases them.</p></div>
+    <div class="card"><h3>Knows when to hand over</h3><p>Legal threats, safety, fraud, upset callers and repeated misunderstanding go to a person with one fixed line.</p></div>
+    <div class="card"><h3>Every call is logged</h3><p>Transcript, tools used, CRM changes, latency, cost and satisfaction, with optional audio recording.</p></div>
+    <div class="card"><h3>You stay in control</h3><p>Listen in, take over, send notes, change behaviour in versioned settings, or switch the agent off.</p></div>
+    <div class="card"><h3>Runs on your own servers</h3><p>Self-hosted LiveKit and open-source speech models on your own GPU. Keys are stored encrypted.</p></div>
+  </div>
+
+  <h2 id="console">The console</h2>
+  <p class="lead">Responsive, with light, dark and automatic themes, per-person accounts and roles. Screenshots use sample data.</p>
+  <div class="gallery">
+    <figure><img class="shot" src="screenshots/calls.png" alt="Calls" loading="lazy"><figcaption>Calls: every call with search and filters, opening to transcript, tools, cost and audio.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/live-calls.png" alt="Live calls" loading="lazy"><figcaption>Live calls: follow, listen in, take over or switch the agent off.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/review-queue.png" alt="Review queue" loading="lazy"><figcaption>Review queue: QA reviewers score calls; AI suggestions never save by themselves.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/analytics.png" alt="Analytics" loading="lazy"><figcaption>Analytics: outcomes, speech quality, failure reasons, cost and satisfaction.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/agent-settings.png" alt="Agent settings" loading="lazy"><figcaption>Agent settings: languages on or off, greeting, escalation, hours, speech, recording and prices, in numbered versions.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/integration-pane.png" alt="Integrations" loading="lazy"><figcaption>Integrations: a tile per service; the required ones are highlighted and set up in a side pane.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/numbers-and-routing.png" alt="Numbers and routing" loading="lazy"><figcaption>Numbers and routing: phone lines with failover, carrier health and an out-of-service switch.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/try-the-agent.png" alt="Try the agent" loading="lazy"><figcaption>Try the agent: test in text or by voice from the browser, with a dry-run switch.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/knowledge-base.png" alt="Knowledge base" loading="lazy"><figcaption>Knowledge base: only published, unexpired articles are used, and every answer logs its source.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/customers.png" alt="Customers" loading="lazy"><figcaption>Built-in CRM: customers, orders, cases and appointments.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/dashboard-dark.png" alt="Dark theme" loading="lazy"><figcaption>Dark theme.</figcaption></figure>
+    <figure><img class="shot" src="screenshots/dashboard-phone.png" alt="On a phone" loading="lazy" style="max-width:300px"><figcaption>Works on a phone.</figcaption></figure>
+  </div>
+
+  <h2 id="how">How it works</h2>
+<div class="flow">caller ── phone carrier ── LiveKit SIP ── LiveKit room ── agent worker ── language model
+                                              │               │
+                                      speech to text    tools: CRM, knowledge base, SMS
+                                      text to speech</div>
+  <p>Speech runs through your choice of cloud providers or the project's own open-source speech server: English with a distilled Whisper model and the Kokoro voice (phase 1), Bangla with a Bengali Whisper model and Coqui VITS voices (phase 2). Measured on an entry-level GPU, the voice's first audio is ready in 0.3 to 0.6 s and hearing a phrase takes about 0.9 s in English.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Piece</th><th>Technology</th></tr>
+    <tr><td>Agent and calls</td><td>Python 3.12, LiveKit Agents, self-hosted LiveKit with SIP and Egress</td></tr>
+    <tr><td>Console and API</td><td>FastAPI, PostgreSQL, a dependency-free web console</td></tr>
+    <tr><td>Speech (open source)</td><td>faster-whisper, Kokoro, Coqui VITS behind an OpenAI-compatible server</td></tr>
+    <tr><td>Deployment</td><td>Ubuntu with systemd and Docker, Caddy for HTTPS</td></tr>
+  </table></div>
+
+  <h2 id="status">Status</h2>
+  <div class="notice"><strong>Built and tested, not yet run on a real call.</strong> About 590 automated tests and three browser test suites pass. Nothing has yet run against a real phone carrier, a real language-model key, a production server or real callers. What is still needed from the owner: a language-model key, a phone carrier (SIP trunk), an SMS gateway, a GPU server, real recordings to pick speech models on measured accuracy, and the legal decisions on calling hours and recording consent. See the <a href="wiki/Status-and-what-is-missing.md">status page</a>.</div>
+
+  <h2>Documentation</h2>
+  <div class="grid">
+    <div class="card"><h3><a href="wiki/Getting-started.md">Getting started</a></h3><p>Run it on your computer.</p></div>
+    <div class="card"><h3><a href="wiki/The-console.md">The console</a></h3><p>Every page, with screenshots.</p></div>
+    <div class="card"><h3><a href="wiki/Speech-open-source.md">Open-source speech</a></h3><p>Models, measured latency, limits.</p></div>
+    <div class="card"><h3><a href="wiki/Deploy-on-Ubuntu.md">Deploy on Ubuntu</a></h3><p>The production layout.</p></div>
+    <div class="card"><h3><a href="wiki/Security.md">Security</a></h3><p>Accounts, keys and call safety.</p></div>
+    <div class="card"><h3><a href="PLAN.md">Plan and decisions</a></h3><p>Where it stands and what is missing.</p></div>
+  </div>
+
+  <footer>Reckon AI Voice Agent · Developed by <a href="https://www.reckon.tech" target="_blank" rel="noopener noreferrer">Reckon Technologies Ltd.</a></footer>
+</div>
+</body>
+</html>

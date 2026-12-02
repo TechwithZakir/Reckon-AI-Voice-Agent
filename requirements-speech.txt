@@ -1,0 +1,8 @@
+# Speech services the agent can use (agent/speech/stt.py and tts.py). Install only what you choose; the rest of the project does not need them:
+#     pip install -r requirements-speech.txt
+# Same release line as livekit-agents in requirements.txt.
+livekit-plugins-azure==1.9.0
+livekit-plugins-deepgram==1.9.0
+livekit-plugins-elevenlabs==1.9.0
+livekit-plugins-google==1.9.0
+livekit-plugins-openai==1.9.0

@@ -1,0 +1,47 @@
+# The real system on your own computer: the built-in CRM and all console data in your local Postgres, nothing from the demo.
+# Set DATABASE_URL, run `python -m agent.dbinit` once (no --demo), then start with scripts\start.ps1.
+# Keys for outside services are entered on the console's Integrations page. Copy this file and edit the values marked CHANGE for your company.
+tenant: local
+company: My Company                       # CHANGE: your company's name, said to callers in the greeting
+languages: [en]                            # phase 1: English only (the agent's own list; add bn-BD for Bangla)
+agent_languages: [en]                      # the starting languages of Agent settings: switch Bangla on there, or here, when phase 2 starts
+llm:
+  model: claude-sonnet-5-5
+  temperature: 0.3
+speech:                                    # first-test choice: the open-source speech server in tools/speech_server (scripts/start-speech-server.ps1). Replace after tools/bakeoff on your own recordings; a choice saved on the console wins over this file
+  stt_provider: selfhosted
+  tts_provider: selfhosted
+crm:
+  adapter: builtin_pg
+  retry_queue: true
+  timeout_ms: 2000
+data:
+  source: postgres
+otp:
+  limits: [[3600, 5], [86400, 10]]
+  global_limits: [[3600, 200], [86400, 1000]]
+kill_switch:
+  if_unreadable: handoff
+nlu:
+  llm_refine: false
+kb:
+  min_coverage: 0.6
+  budget_ms: 300
+sms:
+  adapter: stub                            # CHANGE to http once you have a gateway (see agent/sms.py); the stub sends nothing
+handoff:
+  transfer_to: ""                          # CHANGE: tel:+880... or a SIP URI that rings your human queue
+dialer:
+  max_per_hour: 60
+  do_not_call: []
+  trunks: {}                               # caller ID -> LiveKit outbound trunk id, filled by `python -m tools.sip_setup --apply`
+sip:
+  inbound: {name: inbound, numbers: [], allowed_addresses: [], room_prefix: in-}
+  outbound: []
+sync:
+  enabled: false
+auth:
+  mode: local                              # each person has their own account (the first administrator is created when the console is first opened); oidc for a company identity provider
+retention:
+  transcripts_days: 365
+  audio_days: 90
